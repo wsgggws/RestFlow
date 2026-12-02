@@ -9,7 +9,7 @@ ARCHS=$(lipo -archs "$APP_PATH/Contents/MacOS/RestFlow")
 case "$ARCHS" in
     "arm64 x86_64"|"x86_64 arm64")
         ARCH=universal
-        lipo -verify_arch arm64 x86_64 "$APP_PATH/Contents/Frameworks/Lottie.framework/Lottie"
+        lipo "$APP_PATH/Contents/Frameworks/Lottie.framework/Lottie" -verify_arch arm64 x86_64
         ;;
     arm64|x86_64) ARCH="$ARCHS" ;;
     *) echo "Unsupported app architectures: $ARCHS" >&2; exit 1 ;;

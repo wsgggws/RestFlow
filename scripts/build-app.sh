@@ -23,7 +23,7 @@ APP_PATH="$PROJECT_ROOT/dist/RestFlow.app"
 rm -rf "$APP_PATH"
 mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Resources" "$APP_PATH/Contents/Frameworks"
 lipo -create "${BINARIES[@]}" -output "$APP_PATH/Contents/MacOS/RestFlow"
-lipo -verify_arch "${BUILD_ARCHS[@]}" "$APP_PATH/Contents/MacOS/RestFlow"
+lipo "$APP_PATH/Contents/MacOS/RestFlow" -verify_arch "${BUILD_ARCHS[@]}"
 cp Resources/Info.plist "$APP_PATH/Contents/Info.plist"
 ditto Resources/Audio "$APP_PATH/Contents/Resources/Audio"
 cp Resources/Lottie-LICENSE.txt LICENSE THIRD_PARTY_NOTICES.md "$APP_PATH/Contents/Resources/"
@@ -38,7 +38,7 @@ if [[ -z "$LOTTIE_FRAMEWORK" ]]; then
     exit 1
 fi
 ditto "$LOTTIE_FRAMEWORK" "$APP_PATH/Contents/Frameworks/Lottie.framework"
-lipo -verify_arch "${BUILD_ARCHS[@]}" "$APP_PATH/Contents/Frameworks/Lottie.framework/Lottie"
+lipo "$APP_PATH/Contents/Frameworks/Lottie.framework/Lottie" -verify_arch "${BUILD_ARCHS[@]}"
 
 # The icon is drawn with AppKit, without requiring Xcode or external image tools.
 swift scripts/make-icon.swift "$PROJECT_ROOT/dist/AppIcon.iconset"
