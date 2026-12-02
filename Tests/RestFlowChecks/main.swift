@@ -122,7 +122,7 @@ struct SessionEngineTests {
 }
 
 let suite = SessionEngineTests()
-let checks: [(String, () -> Void)] = [
+var checks: [(String, () -> Void)] = [
     ("short / long break cycle", suite.testCycleTransitionsAcrossShortAndLongBreaks),
     ("pause / resume work and rest", suite.testPauseResumeFreezesWorkAndBreakTime),
     ("warning emitted once", suite.testWarningIsEmittedOnceAcrossPauseAndRepeatedTicks),
@@ -132,7 +132,13 @@ let checks: [(String, () -> Void)] = [
     ("early end preserves cycle", suite.testEarlyEndOfBreakPreservesCycleCount),
     ("manual rest counts down from paused focus without changing cycles", suite.testManualRestStartsWhilePausedAndPreservesCycle),
     ("one-cycle plan and disabled warning", suite.testOneCycleAlwaysUsesLongBreakAndZeroWarningDisablesPrealert),
- ] + configurationChecks() + releaseChecks() + activityChecks() + wellbeingChecks() + audioChecks() + cleaningChecks()
+ ]
+checks.append(contentsOf: configurationChecks())
+checks.append(contentsOf: releaseChecks())
+checks.append(contentsOf: activityChecks())
+checks.append(contentsOf: wellbeingChecks())
+checks.append(contentsOf: audioChecks())
+checks.append(contentsOf: cleaningChecks())
 for (name, check) in checks {
     let before = failures
     check()
