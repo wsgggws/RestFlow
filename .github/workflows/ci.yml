@@ -7,7 +7,11 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Check timer, configuration and release versions
@@ -33,3 +37,12 @@ jobs:
           dist/RestFlow.app/Contents/MacOS/RestFlow --check-name-integration -AppleLanguages '(en)'
           dist/RestFlow.app/Contents/MacOS/RestFlow --check-name-integration -AppleLanguages '(zh-Hans)'
           dist/RestFlow.app/Contents/MacOS/RestFlow --check-name-integration -AppleLanguages '(zh-Hant)'
+      - name: Package verified Universal app
+        run: ./scripts/package-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RestFlow-${{ matrix.runner }}
+          path: |
+            dist/RestFlow-*-universal.app.zip
+            dist/RestFlow-*-universal.app.zip.sha256
+          if-no-files-found: error

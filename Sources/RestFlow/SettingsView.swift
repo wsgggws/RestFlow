@@ -46,7 +46,7 @@ struct SettingsView: View {
         }
         .frame(width: 620, height: 620)
         .tint(accent)
-        .environment(\.locale, Locale(identifier: model.settings.language.rawValue))
+        .environment(\.locale, Locale(identifier: model.settings.language.resolved.rawValue))
         .onAppear { model.refreshNotificationStatus() }
     }
 
@@ -56,6 +56,7 @@ struct SettingsView: View {
                 GroupBox {
                     VStack(spacing: 10) {
                         Picker(t("界面语言", "Interface language"), selection: $model.settings.language) {
+                            Text(t("跟随系统", "Follow system")).tag(AppLanguage.system)
                             Text("简体中文").tag(AppLanguage.simplifiedChinese)
                             Text("English").tag(AppLanguage.english)
                         }

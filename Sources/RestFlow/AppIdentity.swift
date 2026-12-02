@@ -1,4 +1,5 @@
 import Foundation
+import RestFlowCore
 
 enum AppIdentity {
     /// Bundle localization follows macOS language preferences, independently of the in-app UI language.
@@ -27,6 +28,12 @@ enum AppIdentity {
               Bundle.main.bundleURL.lastPathComponent == "RestFlow.app", "English bundle identity and filename remain stable")
         let names = Bundle.main.object(forInfoDictionaryKey: "CFBundleAlternateNames") as? [String] ?? []
         check(names.contains("RestFlow") && names.contains("坐忘录"), "Spotlight aliases contain both Chinese and English names")
+        let settings = AppSettings()
+        check(settings.language == .system, "new preferences follow the system")
+        let expectedUI = Locale.preferredLanguages.first?.hasPrefix("zh") == true ? AppLanguage.simplifiedChinese : .english
+        check(settings.language.resolved == expectedUI, "system preference resolves the interface language")
+        check(settings.messages[0].displayText(in: .system) == (expectedUI == .english ? settings.messages[0].englishText! : settings.messages[0].text),
+              "built-in reminder text follows the system language")
         return failures == 0 ? 0 : 1
     }
 }

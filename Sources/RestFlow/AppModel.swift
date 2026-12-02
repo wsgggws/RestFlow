@@ -49,7 +49,10 @@ final class AppModel: ObservableObject {
             if settings.soundName != oldValue.soundName || settings.soundPath != oldValue.soundPath || settings.excludedSoundIDs != oldValue.excludedSoundIDs {
                 feedback.stop()
             }
-            if settings.language != oldValue.language { feedback.registerActions(language: settings.language) }
+            if settings.language != oldValue.language {
+                lastResolvedLanguage = settings.language.resolved
+                feedback.registerActions(language: settings.language)
+            }
             publish(at: now)
             onSettingsChange?()
         }
@@ -111,6 +114,7 @@ final class AppModel: ObservableObject {
     private var nextConfigCheck: TimeInterval = 0
     private var resumeAfterSleep = false
     private var workspaceObservers: [NSObjectProtocol] = []
+    private var lastResolvedLanguage = AppLanguage.system.resolved
 
     private var schedulePaused = false
     private var scheduleBoundary: TimeInterval?
@@ -154,6 +158,7 @@ final class AppModel: ObservableObject {
         engine = SessionEngine(plan: loaded.plan, now: clock())
         phase = engine.phase
         remaining = loaded.plan.workDuration
+        lastResolvedLanguage = loaded.language.resolved
         configurationError = errorMessage
         do {
             try shortcuts.apply(loaded)
@@ -396,6 +401,16 @@ final class AppModel: ObservableObject {
     }
 
     func refresh() {
+        // Refresh localized UI without saving a preference or changing this phase's random choices.
+        let language = settings.language.resolved
+        if language != lastResolvedLanguage {
+            lastResolvedLanguage = language
+            objectWillChange.send()
+            feedback.registerActions(language: language)
+            validateMedia()
+            validateSound()
+            onSettingsChange?()
+        }
         var current = now
         if current >= nextConfigCheck {
             nextConfigCheck = current + 1

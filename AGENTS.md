@@ -2,7 +2,7 @@
 
 ## 产品与行为
 
-使用 Swift、SwiftUI、AppKit 实现 macOS 13+ 菜单栏休息工具，免费，无账户、广告、订阅或追踪。中英文切换立即生效。设置左上角始终显示“坐忘录 · RestFlow”；统计标签放在最后。系统首选中文时应用名为“坐忘录”，英文为 RestFlow；名称由 Bundle 本地化决定，独立于应用内界面语言。保持 RestFlow.app、bundle ID、配置目录与 Cask 标识稳定，`CFBundleAlternateNames` 同时索引中英文名。默认计划以 `AppSettings` 与配置示例为准。
+使用 Swift、SwiftUI、AppKit 实现 macOS 13+ 菜单栏休息工具，免费，无账户、广告、订阅或追踪。界面语言提供跟随系统（默认）、简体中文、English，切换立即生效；配置持久化 `system`／`zh-Hans`／`en`，已有手动选择保留。系统模式按首个受支持的偏好匹配，繁体中文使用简体界面，无匹配时回退英文；系统语言变化只刷新显示，不重抽本段随机内容或写回配置。设置左上角始终显示“坐忘录 · RestFlow”；统计标签放在最后。系统首选中文时应用名为“坐忘录”，英文为 RestFlow；名称由 Bundle 本地化决定，独立于应用内界面语言。保持 RestFlow.app、bundle ID、配置目录与 Cask 标识稳定，`CFBundleAlternateNames` 同时索引中英文名。默认计划以 `AppSettings` 与配置示例为准。
 
 - 所有屏幕共享计时及本次随机内容；热插拔只增减窗口。每完成 N 段专注进入长休息，提前结束休息不额外累计；重新开始回到第一段专注。
 - 计时依据可注入的单调时间；暂停冻结剩余时间，睡眠自动冻结，唤醒只恢复睡眠造成的暂停。时长及周期修改用于后续阶段，重新开始立即应用。
@@ -37,5 +37,5 @@
 - 规则变更验证周期边界、冻结／恢复、延迟刷新、预告去重；配置变更验证迁移、Unicode、相对路径、外部编辑及冲突保护；快捷键变更验证系统／占用冲突、注册失败回滚与事件分发。版本比较使用数值语义，忽略草稿与预发布。
 - 交付前执行 `./scripts/test.sh`、`./scripts/build-app.sh` 及构建包的 `--check-cleaning-integration`、`--check-settings-integration`、`--check-system-integration`、`--check-break-integration`、`--check-menu-integration`、`--check-activity-integration`、`--check-wellbeing-integration`，并以 en／zh-Hans／zh-Hant 运行 `--check-name-integration`。界面与硬件回归见 `docs/TESTING.md`，如实记录未验证的设备／权限场景。
 - 准备发行、修改版本／Cask／打包流程前阅读 `docs/RELEASING.md`；本地安装脚本变更前阅读 `Homebrew/README.md`。Swift Package 为构建定义，脚本生成完整应用包、Lottie 框架及签名。
-- 当前发布 Apple Silicon 临时签名包，README 与 Release 明确未公证；证书／私钥留在仓库外。用户要求自行升级时，仅构建和发布，保留本机应用及配置。
+- 当前发布 arm64 + x86_64 Universal 临时签名包，支持 M 系列及 Intel、macOS 13+；构建及打包以 `lipo` 检查主程序和 Lottie 的两个架构，归档名为 `RestFlow-VERSION-universal.app.zip`，Cask 不限制芯片。CI 在 Apple Silicon 与 Intel runner 上各运行完整检查。当前使用临时签名，README 与 Release 明确未公证；证书／私钥留在仓库外。用户要求自行升级时，仅构建和发布，保留本机应用及配置。
 - README 开头展示独立测试配置的设置及休息实拍截图，保持用户说明简洁；字段参考集中于配置文档，发行与测试证据分别记录在对应文档及 Release。

@@ -1,11 +1,26 @@
 import Foundation
 
 public enum AppLanguage: String, Codable, CaseIterable, Sendable {
+    case system
     case simplifiedChinese = "zh-Hans"
     case english = "en"
 
+    public var resolved: AppLanguage { resolved(preferredLanguages: Locale.preferredLanguages) }
+
+    public func resolved(preferredLanguages: [String]) -> AppLanguage {
+        guard self == .system else { return self }
+        for preference in preferredLanguages {
+            switch preference.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first {
+            case "zh": return .simplifiedChinese
+            case "en": return .english
+            default: continue
+            }
+        }
+        return .english
+    }
+
     public func text(_ chinese: String, _ english: String) -> String {
-        self == .english ? english : chinese
+        resolved == .english ? english : chinese
     }
 }
 
@@ -21,7 +36,7 @@ public struct ReminderMessage: Codable, Equatable, Identifiable, Sendable {
     }
 
     public func displayText(in language: AppLanguage) -> String {
-        language == .english ? (englishText ?? text) : text
+        language.resolved == .english ? (englishText ?? text) : text
     }
 
     /// Compare menu labels without changing the user's original punctuation or emoji.
@@ -75,7 +90,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var favoriteVisualIDs: [String] = []
     public var excludedVisualIDs: [String] = []
     public var schemaVersion = 1
-    public var language: AppLanguage = .simplifiedChinese
+    public var language: AppLanguage = .system
     public var showMenuBarTime = true
     public var checkForUpdatesAutomatically = true
     public var breakTransparency: Double = 0

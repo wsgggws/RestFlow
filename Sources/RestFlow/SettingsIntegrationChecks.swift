@@ -75,6 +75,22 @@ enum SettingsIntegrationChecks {
             model.togglePause()
             check(settingsUpdates > 0 && model.isPaused, "pausing still invalidates settings controls")
         }
+        model.settings.shortMessageID = ReminderMessage.randomID
+        model.settings.visualID = BuiltinVisual.randomID
+        let content = model.breakContent
+        let remaining = model.remaining
+        model.settings.language = .english
+        check(model.text("通用", "General") == "General", "English override applies immediately")
+        model.settings.language = .simplifiedChinese
+        check(model.text("通用", "General") == "通用", "Chinese override applies immediately")
+        model.settings.language = .system
+        check(model.text("通用", "General") == AppLanguage.system.text("通用", "General"), "returning to Follow system applies immediately")
+        check((try? ConfigurationStore(directory: directory).load().language) == .system,
+              "Follow system persists as system rather than its resolved language")
+        model.refresh()
+        check(model.breakContent == content, "language changes preserve the selected random reminder and visual")
+        check(model.isPaused && model.remaining == remaining, "language changes preserve pause and countdown")
+        model.stop()
         return failures == 0 ? 0 : 1
     }
 }

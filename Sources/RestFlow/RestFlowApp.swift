@@ -315,6 +315,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("restflow-menu-check-\(UUID())")
         defer { try? FileManager.default.removeItem(at: directory) }
         var settings = AppSettings()
+        settings.language = .simplifiedChinese
         settings.operatingSchedule.enabled = false
         settings.soundEnabled = false
         settings.checkForUpdatesAutomatically = false

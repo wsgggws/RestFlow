@@ -17,6 +17,25 @@ private func withStore(_ action: (ConfigurationStore) throws -> Void) throws {
 
 func configurationChecks() -> [(String, () -> Void)] {
     let cases: [(String, () throws -> Void)] = [
+        ("system language resolves supported preferences without overriding explicit choices", {
+            for (preferences, expected): ([String], AppLanguage) in [
+                (["zh-Hans-CN", "en"], .simplifiedChinese), (["zh-Hant-TW", "en"], .simplifiedChinese),
+                (["en-GB", "zh-Hans"], .english), (["fr-FR", "zh_CN"], .simplifiedChinese),
+                (["ja-JP"], .english), ([], .english)
+            ] {
+                expectEqual(AppLanguage.system.resolved(preferredLanguages: preferences), expected)
+                expectEqual(AppLanguage.english.resolved(preferredLanguages: preferences), .english)
+                expectEqual(AppLanguage.simplifiedChinese.resolved(preferredLanguages: preferences), .simplifiedChinese)
+            }
+        }),
+        ("system language defaults and existing explicit languages survive round trips", {
+            expectEqual(try ConfigurationStore.decode(Data("{}".utf8)).language, .system)
+            for language in AppLanguage.allCases {
+                var settings = AppSettings()
+                settings.language = language
+                expectEqual(try ConfigurationStore.decode(ConfigurationStore.encode(settings)).language, language)
+            }
+        }),
         ("documented example matches application defaults", {
             let url = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Examples/config.json")
             expectEqual(try ConfigurationStore.decode(Data(contentsOf: url)), AppSettings())
@@ -97,6 +116,7 @@ func configurationChecks() -> [(String, () -> Void)] {
         }),
         ("random content remains stable across reads and follows language changes", {
             var settings = AppSettings()
+            settings.language = .simplifiedChinese
             settings.shortMessageID = ReminderMessage.randomID
             settings.longMessageID = ReminderMessage.randomID
             settings.visualID = BuiltinVisual.randomID
@@ -171,6 +191,7 @@ func configurationChecks() -> [(String, () -> Void)] {
         }),
         ("message choices deduplicate legacy labels while preserving selected IDs and text", {
             var settings = AppSettings()
+            settings.language = .simplifiedChinese
             settings.messages = [
                 ReminderMessage(id: "first", text: " 喝水 💧 ", englishText: "Take a break"),
                 ReminderMessage(id: "duplicate", text: "喝水   💧", englishText: "TAKE A\nBREAK"),
@@ -193,6 +214,7 @@ func configurationChecks() -> [(String, () -> Void)] {
         }),
         ("random reminder pool contains each visible message once", {
             var settings = AppSettings()
+            settings.language = .simplifiedChinese
             settings.messages.append(ReminderMessage(id: "duplicate", text: "  看向远方，让眼睛休息一下。  "))
             settings.shortMessageID = ReminderMessage.randomID
             settings.longMessageID = ReminderMessage.randomID

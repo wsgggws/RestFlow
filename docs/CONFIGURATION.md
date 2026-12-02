@@ -16,7 +16,7 @@
 | `favoriteMessageIDs` / `favoriteVisualIDs` | `[]` | 旧收藏字段，迁移后清空，不影响随机 |
 | `excludedVisualIDs` | `[]` | 已删除的内置场景 ID；从选项与随机池排除，恢复内置动画时清空 |
 | `schemaVersion` | `1` | 当前只支持 `1` |
-| `language` | `"zh-Hans"` | `"zh-Hans"` 或 `"en"`，立即切换界面及内置文案 |
+| `language` | `"system"` | `"system"`（跟随系统）、`"zh-Hans"`（简体中文）或 `"en"`；立即切换界面及内置文案 |
 | `checkForUpdatesAutomatically` | `true` | 启动／打开菜单时自动检查 GitHub 最新 Release，同一进程两次自动检查至少间隔 24 小时；关闭后仍可手动检查 |
 | `breakTransparency` | `0` | `0...1`，0 完全遮住桌面，1 透出桌面；整个背景与动画同步变淡，文字、计时与 Esc 保持可见 |
 | `launchAtLogin` | `false` | 菜单中的“开机启动”；macOS 仍可要求用户批准 |
@@ -41,6 +41,8 @@
 | `messages` | 12 条内置文案 | 共用文案库，0...100 条，ID 不重复；文本长度 1...2000 字符 |
 | `shortMessageID` | `"eyes"` | 短休息文案 ID，或 `__random__`（随机）、`__none__`（无） |
 | `longMessageID` | `"stretch"` | 长休息文案 ID，可与短休息相同；支持 `__random__`、`__none__` |
+
+跟随系统按语言偏好列表中的首个中文或英文匹配；繁体中文偏好使用简体界面，均不匹配时使用英文。已有 `zh-Hans`／`en` 配置保持原选择，缺少字段使用 `system`。系统模式保存的仍为 `system`，界面变化不改计时、随机内容或配置文件。应用显示名称仍由 Bundle 本地化独立决定。
 
 `messages` 项使用 `id`、`text`，可选 `englishText`。`text` 为原文；仅当明确设置了 `englishText` 时，英文界面显示该翻译。用户在 GUI 添加的文案不自动翻译，语言切换不改变原文。
 

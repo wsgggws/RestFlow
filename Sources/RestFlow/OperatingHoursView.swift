@@ -53,7 +53,7 @@ struct OperatingHoursView: View {
     private func dayName(_ day: Int) -> String {
         let zh = ["日", "一", "二", "三", "四", "五", "六"]
         let en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-        return language == .english ? en[day - 1] : "周" + zh[day - 1]
+        return language.resolved == .english ? en[day - 1] : "周" + zh[day - 1]
     }
 
     private func timePicker(_ title: String, key: WritableKeyPath<OperatingSchedule, Int>) -> some View {

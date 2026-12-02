@@ -14,6 +14,7 @@ func wellbeingChecks() -> [(String, () -> Void)] {
         ("retired built-in migration retains selected references and user-authored text", {
             do {
                 var old = AppSettings()
+                old.language = .simplifiedChinese
                 old.messages = [ReminderMessage(id: "water", text: "上善若水。", englishText: "The highest goodness is like water."),
                                 ReminderMessage(id: "pause", text: "My own message")]
                 old.shortMessageID = "water"; old.longMessageID = "water"
